@@ -175,15 +175,146 @@ Create the following files in `docs/`. For each file, infer as much as possible 
 ```
 ```
 
-## Step 4: Token Report
+## Step 4: Generate Copilot Agent Skills
 
-After generating all documents, output:
+Create the following skills in `.github/skills/`. Each skill lives in its own subdirectory with a `SKILL.md` file. These are automatically discovered by the Copilot coding agent and activated when relevant. If a skill already exists and is accurate, skip it and inform the user.
+
+### `.github/skills/code-review/SKILL.md`
+```markdown
+---
+name: code-review
+description: Review code changes for quality, correctness, security, and standards compliance. Use this when asked to review code, a PR, a diff, or recent changes.
+---
+
+Review code changes for quality, correctness, and standards compliance.
+
+## Instructions
+
+1. Read `docs/coding-standards.md` if it exists.
+2. Get the diff to review (PR changes, staged, unstaged, or specific files/commits as requested).
+3. Analyze for: bugs and logic errors, security vulnerabilities, performance issues, naming/style consistency, missing error handling, missing tests, unnecessary complexity.
+4. Provide a structured review:
+   - **Summary** (1-2 sentences)
+   - **Issues** (severity: critical / warning / suggestion — include file, line, description, and proposed fix)
+   - **Positive highlights** (only if noteworthy)
+
+## Rules
+
+- Be specific: reference exact lines and propose concrete fixes.
+- Don't nitpick style if a linter handles it — focus on logic and correctness.
+- Prioritize issues by severity. If no issues found, say so clearly.
+```
+
+### `.github/skills/debug/SKILL.md`
+```markdown
+---
+name: debug
+description: Systematically investigate, diagnose, and fix bugs. Use this when asked to debug an issue, investigate an error, or fix a bug.
+---
+
+Systematically investigate and fix a bug.
+
+## Instructions
+
+1. **Reproduce**: understand the bug from the description. Search the codebase for relevant files using error messages, function names, or the affected area.
+2. **Investigate**: read relevant source files. Trace the execution path. Identify potential causes.
+3. **Diagnose**: explain the root cause to the user. Show the specific code path causing the issue.
+4. **Propose**: suggest a fix with exact code changes. Explain why it works. Note edge cases.
+5. If the user approves, implement the fix and run relevant tests.
+
+## Rules
+
+- Always investigate before proposing fixes. Don't guess.
+- Propose minimal, focused fixes. Don't refactor surrounding code.
+- If multiple causes are possible, rank them by likelihood.
+```
+
+### `.github/skills/test-generation/SKILL.md`
+```markdown
+---
+name: test-generation
+description: Generate tests for existing code following the project's testing patterns and conventions. Use this when asked to write tests, add test coverage, or create unit/integration tests.
+---
+
+Generate tests for existing code following the project's established patterns.
+
+## Instructions
+
+1. Read `docs/coding-standards.md` (testing section) if it exists. Identify the test framework and conventions.
+2. Find existing tests for similar code to understand patterns, naming, file structure, and mocking approach.
+3. Read the target code thoroughly. Identify: public API to test, edge cases, error conditions, dependencies to mock.
+4. Generate tests following existing patterns. Include: happy path, edge cases, error handling. Use descriptive test names.
+5. Run the tests to verify they pass. Fix any issues.
+
+## Rules
+
+- Follow existing test patterns and conventions exactly.
+- Test behavior, not implementation details.
+- Keep tests focused and independent.
+- Use the project's established mocking and assertion patterns.
+```
+
+### `.github/skills/refactor/SKILL.md`
+```markdown
+---
+name: refactor
+description: Refactor code to improve structure, readability, or maintainability without changing behavior. Use this when asked to refactor, clean up, simplify, or restructure code.
+---
+
+Refactor code to improve its internal structure without changing external behavior.
+
+## Instructions
+
+1. Read `docs/coding-standards.md` and `docs/architecture.md` to understand project conventions and patterns.
+2. Read the target code and its existing tests. Understand current behavior and test coverage.
+3. Identify the refactoring goal: reduce duplication, improve naming, simplify logic, extract modules, apply a design pattern, etc.
+4. Plan the refactoring in steps. Present the plan to the user before making changes.
+5. Apply changes incrementally. Run existing tests after each step to ensure behavior is preserved.
+6. If tests don't exist for the affected code, write them BEFORE refactoring to lock in current behavior.
+
+## Rules
+
+- Never change behavior during refactoring. If a bug is found, note it separately.
+- Run tests after each change to catch regressions immediately.
+- Keep the same coding style as the rest of the project.
+- Prefer small, focused commits over large sweeping changes.
+```
+
+### `.github/skills/docs-updater/SKILL.md`
+```markdown
+---
+name: docs-updater
+description: Update project documentation in docs/ to reflect recent codebase changes. Use this when asked to update docs, sync documentation, or after a feature is implemented.
+---
+
+Update the SDD project documentation to reflect the current state of the codebase.
+
+## Instructions
+
+1. Read the current docs in `docs/` (project-brief.md, architecture.md, coding-standards.md, api-reference.md, database-schema.md, environment-setup.md).
+2. Scan the codebase for changes since the docs were last updated: new dependencies, new directories, new API endpoints, schema changes, new environment variables, updated commands.
+3. For each doc, compare current content against the codebase and identify discrepancies.
+4. Present the proposed updates to the user before applying them.
+5. Apply the updates, keeping the existing document structure and style.
+
+## Rules
+
+- Only update what has actually changed. Don't rewrite sections that are still accurate.
+- Reference file paths instead of copying code.
+- Mark anything uncertain as `[TODO: verify]` and flag it to the user.
+- Keep documents concise and scannable.
+```
+
+## Step 5: Token Report
+
+After generating all documents and skills, output:
 
 ```
 ---
 📊 Token Report — /0-bootstrap
 - Files analyzed: [count] files
 - Docs generated: [count] documents
+- Skills generated: [count] skills in .github/skills/
 - Estimated tokens consumed: ~[X]K tokens
 - Recommendation: Review generated docs and adjust before running /1-prd
 ---
@@ -195,3 +326,4 @@ After generating all documents, output:
 - DO NOT copy large chunks of code into docs. Reference file paths instead.
 - Keep each document focused and scannable. Prefer tables and bullet points over prose.
 - If docs already exist and are accurate, skip them and inform the user.
+- Skills are generated as-is — they are agent instructions, not documentation templates. Do not add `[TODO]` placeholders in skill files.

@@ -14,9 +14,9 @@ This workflow applies **Spec Driven Development (SDD)** — the principle that s
 ```
 ┌──────────────────────────────────────────────┐
 │  /0-bootstrap                                │
-│  Generates project docs (~5-8K tokens)       │
+│  Generates project docs + skills             │
 │  Reads: entire project structure             │
-│  Output: docs/*.md                           │
+│  Output: docs/*.md, .github/skills/          │
 └──────────────────┬───────────────────────────┘
                    │ narrows to
 ┌──────────────────▼───────────────────────────┐
@@ -72,7 +72,21 @@ Each step produces a **smaller, more focused artifact**. By the time we reach ex
 - **Always start a new Copilot Chat for `/4-execute`**. This ensures a clean context window.
 - **Review token reports**. If a step uses more than expected, consider simplifying the spec.
 - **Don't skip steps**. The quality of execution depends on the quality of specs.
-- **Keep docs updated**. After implementing a feature, update `docs/architecture.md` if the system structure changed.
+- **Keep docs updated**. After implementing a feature, update `docs/architecture.md` if the system structure changed. The **docs-updater** skill can help with this automatically.
+
+## Agent Skills
+
+Beyond the SDD workflow prompts, the project includes **Copilot agent skills** in `.github/skills/`. Unlike prompts (which you invoke explicitly), skills are automatically discovered and activated by the Copilot coding agent when relevant.
+
+| Skill | When Copilot Activates It |
+|-------|--------------------------|
+| **code-review** | Asked to review code, a PR, or a diff |
+| **debug** | Asked to debug an issue or investigate an error |
+| **test-generation** | Asked to write tests or add test coverage |
+| **refactor** | Asked to refactor, clean up, or restructure code |
+| **docs-updater** | Asked to update project documentation after changes |
+
+Skills complement the SDD workflow — use them for day-to-day development tasks that don't require the full spec pipeline.
 
 ## When to Skip Steps
 
